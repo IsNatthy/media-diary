@@ -3,10 +3,7 @@ package com.example.backend.controller;
 import com.example.backend.dto.response.MovieResponse;
 import com.example.backend.services.MovieService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/movie")
@@ -21,6 +18,17 @@ public class MovieController {
     @PostMapping("/sync/{tmdbId}")
     public ResponseEntity<MovieResponse> syncMovies(@PathVariable("tmdbId") Long tmdbId){
         return ResponseEntity.ok(movieService.saveMovieFromTmdb(tmdbId));
+    }
+
+    @GetMapping("/sync/get/{tmdbId}")
+    public ResponseEntity<MovieResponse> getMovies(@PathVariable("tmdbId") Long id){
+        return ResponseEntity.ok(movieService.getMovieById(id));
+    }
+
+    @DeleteMapping("{id}")
+    public ResponseEntity<MovieResponse> deleteMovie(@PathVariable Long id){
+        movieService.deleteMovieById(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
