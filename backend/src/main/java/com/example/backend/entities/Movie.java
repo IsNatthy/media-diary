@@ -14,8 +14,7 @@ import java.time.LocalDateTime;
 public class Movie {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "movie_id")
+    @Column(name = "id")
     private Long Id;
 
     //External API id
