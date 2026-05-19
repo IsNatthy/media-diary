@@ -14,7 +14,7 @@ public class LogEntryResponse {
     private Double rating;
     private String body;
     private Boolean isRewatch;
-    private LocalDate watchDate;
+    private LocalDate dateWatched;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
