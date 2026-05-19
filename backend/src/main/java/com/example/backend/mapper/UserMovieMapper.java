@@ -12,7 +12,7 @@ public interface UserMovieMapper {
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "movieId", source = "movie.id")
-    UserMovieResponse userMovieToUserMovieResponse(UserMovie userMovie);
+    UserMovieResponse entityToResponse(UserMovie userMovie);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user", ignore = true)

@@ -17,7 +17,7 @@ public class MovieServiceImpl implements MovieService {
     private final MovieRepository movieRepository;
     private final MovieMapper movieMapper;
 
-    public  MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, TmdbClient tmdbClient) {
+    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, TmdbClient tmdbClient) {
         this.movieRepository = movieRepository;
         this.movieMapper = movieMapper;
         this.tmdbClient = tmdbClient;
@@ -28,19 +28,22 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public MovieResponse saveMovieFromTmdb(Long tmdbId) {
-        return movieRepository.findByTmdbId(tmdbId)
+        return movieRepository.findById(tmdbId)
                 .map(movieMapper::entityToResponse)
                 .orElseGet(() -> {
                     MovieRequest tmdbRequest = tmdbClient.getMovieDetails(tmdbId, apiKey, "es-ES");
 
-                    if (tmdbRequest.getReleaseDate() != null &&  !tmdbRequest.getReleaseDate().isEmpty()) {
+                    if (tmdbRequest.getReleaseDate() != null && !tmdbRequest.getReleaseDate().isEmpty()) {
                         String yearOnly = tmdbRequest.getReleaseDate().split("-")[0];
                         tmdbRequest.setReleaseDate(yearOnly);
                     }
 
                     Movie movieEntity = movieMapper.requestToEntity(tmdbRequest);
+
+                    movieEntity.setId(tmdbId);
                     movieEntity.setTmdbId(tmdbId);
-                    Movie savedMovie =  movieRepository.save(movieEntity);
+
+                    Movie savedMovie = movieRepository.save(movieEntity);
                     return movieMapper.entityToResponse(savedMovie);
                 });
     }
@@ -48,7 +51,24 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public MovieResponse getMovieById(Long id) {
         Movie movie = movieRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Movie with id " + id + " not found"));
+                .orElseThrow(() -> new RuntimeException("Movie with id " + id + " not found in local database"));
         return movieMapper.entityToResponse(movie);
+    }
+
+    @Override
+    public MovieResponse updateMovieState(Long id, Boolean status) {
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Movie with id " + id + " not found"));
+
+        Movie updatedMovie = movieRepository.save(movie);
+        return movieMapper.entityToResponse(updatedMovie);
+    }
+
+    @Override
+    public void deleteMovieById(Long id) {
+        if (!movieRepository.existsById(id)) {
+            throw new RuntimeException("Movie with id " + id + " not found");
+        }
+        movieRepository.deleteById(id);
     }
 }

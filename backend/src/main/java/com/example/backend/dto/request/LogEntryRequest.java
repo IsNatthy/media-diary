@@ -12,6 +12,6 @@ public class LogEntryRequest {
     private Double rating;
     private String body;
     private Boolean isRewatch;
-    private LocalDate watchDate;
+    private LocalDate dateWatched;
 
 }
