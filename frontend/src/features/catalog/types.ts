@@ -9,6 +9,17 @@ export interface TmdbMovie {
   overview: string;
   genres: string[];
   voteAverage: number;
+  // Campos adicionales para la vista de detalle (MD-HU-07)
+  runtime?: number | null;       // Duración en minutos
+  director?: string | null;      // Nombre del director principal
+  cast?: CastMember[];           // Reparto principal
+}
+
+export interface CastMember {
+  id: number;
+  name: string;
+  character: string;
+  profilePath: string | null;
 }
 
 // Película en resultado de búsqueda (versión simplificada)

@@ -10,6 +10,7 @@ export const profileService = {
           resolve({
             id: 1,
             username: "Alex Rivera",
+            email: "alex@example.com",
             bio: "Coleccionista de historias y encuadres perfectos.",
             avatar_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=256&h=256&auto=format&fit=crop"
           });
@@ -29,6 +30,7 @@ export const profileService = {
           resolve({
             id: 1,
             username: data.username || "Alex Rivera",
+            email: "alex@example.com",
             bio: data.bio !== undefined ? data.bio : "Coleccionista de historias y encuadres perfectos.",
             avatar_url: data.avatar_url !== undefined ? data.avatar_url : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=256&h=256&auto=format&fit=crop"
           });
