@@ -50,7 +50,7 @@ export const ProfileHeader = () => {
               <img 
                 className="w-full h-full object-cover" 
                 src={profile.avatar_url} 
-                alt="Profile Avatar" 
+                alt="Avatar de perfil" 
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-on-surface-variant font-label-caps tracking-widest text-[10px]">
@@ -100,7 +100,7 @@ export const ProfileHeader = () => {
               <div className="flex flex-col items-center mb-md">
                 <div className="w-24 h-24 rounded-full overflow-hidden mb-sm border-2 border-primary bg-surface-container-highest flex items-center justify-center">
                   {formData.avatar_url ? (
-                    <img className="w-full h-full object-cover" src={formData.avatar_url} alt="Preview" />
+                    <img className="w-full h-full object-cover" src={formData.avatar_url} alt="Vista previa" />
                   ) : (
                     <span className="text-on-surface-variant text-xs">Sin Foto</span>
                   )}

@@ -5,7 +5,7 @@ import { useAuth } from '../../features/auth/hooks/useAuth'
 const navLinks = [
   { to: '/catalog',   label: 'Exploración' },
   { to: '/diary',     label: 'Mi Diario'   },
-  { to: '/watchlist', label: 'Watchlist'   },
+  { to: '/watchlist', label: 'Watchlist' },
 ]
 
 export const Navbar = () => {

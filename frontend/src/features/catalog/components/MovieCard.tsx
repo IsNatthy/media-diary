@@ -56,7 +56,7 @@ export const MovieCard: React.FC<Props> = ({
             <div>
               <h3 className="text-title-sm font-title-sm text-on-surface mb-xs line-clamp-1">{movie.title}</h3>
               <p className="text-label-caps font-label-caps text-on-surface-variant">
-                {movie.year || 'Unknown'} {genres.length > 0 && `• ${genres[0]}`}
+                {movie.year || 'Desconocido'} {genres.length > 0 && `• ${genres[0]}`}
               </p>
             </div>
             <button
@@ -93,7 +93,7 @@ export const MovieCard: React.FC<Props> = ({
         {isInWatchlist && (
           <div className="absolute top-sm right-sm px-sm py-xs rounded-full bg-surface/50 backdrop-blur-md border border-primary-container/30 flex items-center gap-xs z-10">
             <div className="w-2 h-2 rounded-full bg-primary-container animate-pulse"></div>
-            <span className="text-[10px] font-label-caps tracking-wider text-on-surface">Watching</span>
+            <span className="text-[10px] font-label-caps tracking-wider text-on-surface">En watchlist</span>
           </div>
         )}
       </div>
@@ -108,7 +108,7 @@ export const MovieCard: React.FC<Props> = ({
             </div>
           ) : (
             <div className="flex items-center gap-xs text-on-surface-variant text-[14px] mt-xs font-body-md">
-              <span>{movie.year || 'Unknown'}</span>
+              <span>{movie.year || 'Desconocido'}</span>
             </div>
           )}
         </div>

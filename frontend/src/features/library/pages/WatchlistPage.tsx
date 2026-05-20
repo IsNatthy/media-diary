@@ -73,9 +73,9 @@ export const WatchlistPage = () => {
   return (
     <PageWrapper>
       <header className="mb-lg">
-        <h1 className="text-display-lg font-display-lg text-on-surface mb-sm">Your Watchlist</h1>
+        <h1 className="text-display-lg font-display-lg text-on-surface mb-sm">Mi Watchlist</h1>
         <p className="text-body-md font-body-md text-on-surface-variant max-w-2xl">
-          Movies you've saved to experience later. A curated collection of cinematic anticipation.
+          Películas que has guardado para ver después. Una colección seleccionada de anticipación cinematográfica.
         </p>
       </header>
 
