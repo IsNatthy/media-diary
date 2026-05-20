@@ -47,9 +47,16 @@ export const Navbar = () => {
         <button aria-label="Buscar" className="text-on-surface-variant hover:text-on-surface transition-colors">
           <Search size={24} />
         </button>
-        <button aria-label="Perfil" className="text-on-surface-variant hover:text-on-surface transition-colors">
+        <NavLink 
+          to="/profile" 
+          aria-label="Perfil" 
+          className={({ isActive }) => 
+            `transition-colors ${isActive ? 'text-primary-container' : 'text-on-surface-variant hover:text-on-surface'}`
+          }
+        >
           <CircleUser size={24} />
-        </button>
+        </NavLink>
+
         <button 
           aria-label="Cerrar sesión" 
           className="text-error hover:text-error-container transition-colors ml-2"
