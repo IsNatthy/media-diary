@@ -1,18 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 
 interface Props {
   onSearch: (query: string) => void;
+  initialQuery?: string;
+  autoFocus?: boolean;
 }
 
-export const CatalogHero: React.FC<Props> = ({ onSearch }) => {
-  const [query, setQuery] = useState('');
+export const CatalogHero: React.FC<Props> = ({ onSearch, initialQuery = '', autoFocus = false }) => {
+  const [query, setQuery] = useState(initialQuery);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (autoFocus && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [autoFocus]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
-      onSearch(query.trim());
-    }
+    onSearch(query.trim());
   };
 
   return (
@@ -47,6 +58,7 @@ export const CatalogHero: React.FC<Props> = ({ onSearch }) => {
           >
             <Search className="absolute left-sm text-on-surface-variant px-sm" size={24} />
             <input 
+              ref={inputRef}
               className="w-full h-full bg-transparent border-none focus:ring-0 text-body-md font-body-md text-on-surface placeholder-on-surface-variant/50 pl-[60px] pr-margin rounded-full outline-none" 
               placeholder="Buscar películas, directores, actores..." 
               type="text"

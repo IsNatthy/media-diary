@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { Search, CircleUser, LogOut } from 'lucide-react'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 
@@ -10,6 +10,7 @@ const navLinks = [
 
 export const Navbar = () => {
   const { logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <header className="
@@ -44,7 +45,12 @@ export const Navbar = () => {
       </nav>
 
       <div className="flex items-center gap-sm">
-        <button aria-label="Buscar" className="text-on-surface-variant hover:text-on-surface transition-colors">
+        <button
+          aria-label="Buscar"
+          className="text-on-surface-variant hover:text-on-surface transition-colors"
+          onClick={() => navigate('/catalog?focus=1')}
+          type="button"
+        >
           <Search size={24} />
         </button>
         <NavLink 

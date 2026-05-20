@@ -26,10 +26,10 @@ export const useCatalogSearch = () => {
     }
   }, []);
 
-  const clearResults = () => {
+  const clearResults = useCallback(() => {
     setResults([]);
     setQuery('');
-  };
+  }, []);
 
   return { results, isLoading, error, query, search, clearResults };
 };

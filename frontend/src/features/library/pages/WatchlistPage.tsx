@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { MovieCard } from '../../catalog/components/MovieCard';
@@ -7,7 +7,7 @@ import type { TmdbMovie } from '../../catalog/types';
 export const WatchlistPage = () => {
   const navigate = useNavigate();
   // Mocks based on the mockup data
-  const mockWatchlist: TmdbMovie[] = [
+  const [watchlist, setWatchlist] = useState<TmdbMovie[]>([
     {
       tmdbId: 201,
       title: "Dune: Part Two",
@@ -63,12 +63,11 @@ export const WatchlistPage = () => {
       genres: ["Comedy"],
       voteAverage: 4.3
     }
-  ];
+  ]);
 
   const handleBookmarkClick = (e: React.MouseEvent, id: number) => {
     e.preventDefault();
-    console.log("Toggle bookmark for movie:", id);
-    // TODO: implement actual remove logic when connected to backend
+    setWatchlist(prev => prev.filter(movie => movie.tmdbId !== id));
   };
 
   return (
@@ -82,12 +81,12 @@ export const WatchlistPage = () => {
 
       {/* Bento Grid Watchlist */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter lg:gap-md">
-        {mockWatchlist.map((movie, index) => (
+        {watchlist.map((movie) => (
           <MovieCard 
             key={movie.tmdbId} 
             movie={movie} 
             mode="watchlist" 
-            isInWatchlist={index === 0} // just to show both states from mockup (bookmark_added / bookmark_remove)
+            isInWatchlist
             onBookmarkClick={(e) => handleBookmarkClick(e, movie.tmdbId)}
             onCardClick={() => navigate(`/movies/${movie.tmdbId}`)}
           />
