@@ -13,7 +13,6 @@ export const usePopular = () => {
         const data = await tmdbService.getPopular();
         setMovies(data);
       } catch {
-        // RF-05-04 — degradación elegante ante fallo de TMDB
         setError('No se pudo cargar el catálogo. Intenta más tarde.');
       } finally {
         setIsLoading(false);

@@ -15,9 +15,14 @@ public interface UserMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "logEntries", ignore = true)
+    @Mapping(target = "password", source = "password")
+    @Mapping(target = "createdAt")
     User requestToEntity(UserRequest userRequest);
 
-    @Mapping(target = "id",  ignore = true)
-    @Mapping(target = "logEntries",  ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "logEntries", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "avatarUrl", source = "avatarUrl")
     void updateUsersFromDTO(UserRequest userRequest, @MappingTarget User user);
 }

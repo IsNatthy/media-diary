@@ -4,7 +4,7 @@ export interface UserProfile {
   email: string;
   password?: string;
   bio?: string | null;
-  avatar_url?: string | null;
+  avatarUrl?: string | null;
   created_at?: string;
 }
 

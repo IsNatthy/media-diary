@@ -1,6 +1,19 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { profileService } from '../services/profileService';
 import type { UserProfile, UpdateProfileRequest } from '../types';
+
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message || error.message || 'Error al cargar el perfil';
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return 'Error al cargar el perfil';
+};
 
 export const useProfile = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -14,8 +27,8 @@ export const useProfile = () => {
     try {
       const data = await profileService.getProfile();
       setProfile(data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Error al cargar el perfil');
+    } catch (error: unknown) {
+      setError(getErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
@@ -27,9 +40,15 @@ export const useProfile = () => {
     try {
       const updatedData = await profileService.updateProfile(data);
       setProfile(updatedData);
-      return true; // Éxito
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Error al actualizar el perfil');
+      return true;
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        setError(error.response?.data?.message || error.message || 'Error al actualizar el perfil');
+      } else if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError('Error al actualizar el perfil');
+      }
       return false; // Fallo
     } finally {
       setIsUpdating(false);
@@ -37,7 +56,7 @@ export const useProfile = () => {
   };
 
   useEffect(() => {
-    fetchProfile();
+    void Promise.resolve().then(() => fetchProfile());
   }, []);
 
   return {

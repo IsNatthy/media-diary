@@ -14,15 +14,21 @@ export const ProfileHeader = () => {
 
   useEffect(() => {
     if (profile) {
-      setFormData({
-        username: profile.username,
-        bio: profile.bio || "",
-        avatar_url: profile.avatar_url || ""
+      void Promise.resolve().then(() => {
+        setFormData({
+          username: profile.username,
+          bio: profile.bio || "",
+          avatar_url: profile.avatarUrl || ""
+        });
       });
     }
   }, [profile]);
 
   const handleSave = async () => {
+    if (!profile) {
+      return;
+    }
+
     setFormError(null);
     const success = await updateProfile({
       username: formData.username || undefined,
@@ -50,10 +56,10 @@ export const ProfileHeader = () => {
       <header className="relative mb-xl flex flex-col md:flex-row items-center md:items-start gap-xl pt-4">
         <div className="relative group shrink-0">
           <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-surface-container-high ring-1 ring-primary/20 shadow-2xl bg-surface-container-highest">
-            {profile.avatar_url ? (
+            {profile.avatarUrl ? (
               <img 
                 className="w-full h-full object-cover" 
-                src={profile.avatar_url} 
+                src={profile.avatarUrl} 
                 alt="Avatar de perfil" 
               />
             ) : (
