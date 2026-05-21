@@ -1,27 +1,30 @@
 import api from '../../../lib/api';
-import type { LogEntry, CreateLogEntryRequest, UpdateLogEntryRequest, LogFilterParams } from '../types';
+import { getUserId } from '../../../lib/auth';
+import type { LogEntry, CreateLogEntryRequest, UpdateLogEntryRequest } from '../types';
 
 export const logService = {
-  // GET /api/log-entries — diario completo con filtros opcionales (RF-10-03)
-  getAll: async (filters?: LogFilterParams): Promise<LogEntry[]> => {
-    const response = await api.get<LogEntry[]>('/log-entries', { params: filters });
+  // GET /logentry/user/{userId}
+  getAll: async (): Promise<LogEntry[]> => {
+    const userId = getUserId();
+    if (!userId) throw new Error('No hay sesión activa');
+    const response = await api.get<LogEntry[]>(`/logentry/user/${userId}`);
     return response.data;
   },
 
-  // POST /api/log-entries — crear entrada (RF-10-01, RF-10-02)
+  // POST /logentry
   create: async (data: CreateLogEntryRequest): Promise<LogEntry> => {
-    const response = await api.post<LogEntry>('/log-entries', data);
+    const response = await api.post<LogEntry>('/logentry', data);
     return response.data;
   },
 
-  // PATCH /api/log-entries/{id} — editar entrada (RF-10-04)
+  // PUT /logentry/{id}
   update: async (id: number, data: UpdateLogEntryRequest): Promise<LogEntry> => {
-    const response = await api.patch<LogEntry>(`/log-entries/${id}`, data);
+    const response = await api.put<LogEntry>(`/logentry/${id}`, data);
     return response.data;
   },
 
-  // DELETE /api/log-entries/{id} — eliminar entrada (RF-10-04)
+  // DELETE /logentry/{id}
   delete: async (id: number): Promise<void> => {
-    await api.delete(`/log-entries/${id}`);
+    await api.delete(`/logentry/${id}`);
   },
 };

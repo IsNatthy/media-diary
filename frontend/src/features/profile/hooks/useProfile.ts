@@ -15,7 +15,7 @@ export const useProfile = () => {
       const data = await profileService.getProfile();
       setProfile(data);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Error al cargar el perfil');
+      setError(err.response?.data?.message || err.message || 'Error al cargar el perfil');
     } finally {
       setIsLoading(false);
     }
@@ -29,7 +29,7 @@ export const useProfile = () => {
       setProfile(updatedData);
       return true; // Éxito
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Error al actualizar el perfil');
+      setError(err.response?.data?.message || err.message || 'Error al actualizar el perfil');
       return false; // Fallo
     } finally {
       setIsUpdating(false);

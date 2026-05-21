@@ -5,6 +5,7 @@ import { useProfile } from '../hooks/useProfile';
 export const ProfileHeader = () => {
   const { profile, isLoading, isUpdating, error, updateProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     username: "",
     bio: "",
@@ -22,8 +23,9 @@ export const ProfileHeader = () => {
   }, [profile]);
 
   const handleSave = async () => {
+    setFormError(null);
     const success = await updateProfile({
-      username: formData.username,
+      username: formData.username || undefined,
       bio: formData.bio || null,
       avatar_url: formData.avatar_url || null
     });
@@ -70,14 +72,17 @@ export const ProfileHeader = () => {
         <div className="flex-1 text-center md:text-left md:mt-4">
           <h1 className="font-display-lg text-display-lg text-on-surface leading-none">{profile.username}</h1>
           <p className="font-body-md text-on-surface-variant opacity-80 mt-sm max-w-2xl mx-auto md:mx-0">
-            {profile.bio || "Sin biografía."}
+            {profile.bio || 'Sin biografía.'}
           </p>
           {error && <p className="text-error text-sm mt-2">{error}</p>}
         </div>
         
         <div className="flex gap-sm md:mt-4">
           <button 
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setFormError(null);
+              setIsEditing(true);
+            }}
             className="px-md py-sm bg-primary text-on-primary rounded-lg font-label-caps text-label-caps hover:opacity-90 transition-all shadow-lg shadow-primary/10"
           >
             Editar Perfil
@@ -143,6 +148,7 @@ export const ProfileHeader = () => {
                 ></textarea>
               </div>
 
+              {formError && <p className="text-error text-sm text-center">{formError}</p>}
               {error && <p className="text-error text-sm text-center">{error}</p>}
 
               <button 

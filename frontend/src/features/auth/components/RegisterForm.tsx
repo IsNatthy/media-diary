@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 export const RegisterForm = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
+  const [birthday, setBirthday] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export const RegisterForm = () => {
       return;
     }
 
-    await register({ username, email, password });
+    await register({ username, email, password, birthday });
   };
 
   const inputClass =
@@ -86,6 +87,26 @@ export const RegisterForm = () => {
               className={inputClass}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        {/* Birthday */}
+        <div className="space-y-xs">
+          <label className="font-label-caps text-label-caps text-outline ml-xs" htmlFor="reg-birthday">
+            Fecha de Nacimiento
+          </label>
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors">
+              calendar_month
+            </span>
+            <input
+              id="reg-birthday"
+              type="date"
+              className={inputClass}
+              value={birthday}
+              onChange={(e) => setBirthday(e.target.value)}
               required
             />
           </div>

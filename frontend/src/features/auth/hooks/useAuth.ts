@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import type { LoginRequest, RegisterRequest } from '../types';
-import { setToken, removeToken } from '../../../lib/auth';
+import { setUserId, removeUserId } from '../../../lib/auth';
 
 export const useAuth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -14,10 +14,14 @@ export const useAuth = () => {
     setError(null);
     try {
       const response = await authService.login(credentials);
-      setToken(response.token);
+      setUserId(response.id);
       navigate('/diary');
     } catch (err: any) {
-      setError('Correo electrónico o contraseña incorrectos.');
+      if (err?.message === 'USER_NOT_FOUND') {
+        setError('No se encontró un usuario con ese correo.');
+      } else {
+        setError('No se pudo iniciar sesión. Intenta nuevamente.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -28,12 +32,8 @@ export const useAuth = () => {
     setError(null);
     try {
       const response = await authService.register(data);
-      if (response.token) {
-        setToken(response.token);
-        navigate('/diary');
-      } else {
-        navigate('/login');
-      }
+      setUserId(response.id);
+      navigate('/diary');
     } catch (err: any) {
       setError('Hubo un problema al crear la cuenta. Verifica tus datos o intenta con otro correo.');
     } finally {
@@ -42,7 +42,7 @@ export const useAuth = () => {
   };
 
   const logout = () => {
-    removeToken();
+    removeUserId();
     navigate('/login');
   };
 

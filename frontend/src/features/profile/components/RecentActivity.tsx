@@ -1,38 +1,57 @@
 import { Star, Image as ImageIcon } from 'lucide-react';
-
-// TODO: Estos datos vendrán de una consulta que une tu backend (log_entries/user_movies) con TMDB
-// - title, poster_path (TMDB API usando el movie_id guardado)
-// - rating, comment, date_watched (Spring Boot Backend -> log_entries / user_movies)
-const mockActivity = [
-  {
-    id: 1, // ID del log_entry
-    movie_id: 872585, // tmdb_id
-    title: 'Oppenheimer',
-    date: '2024-03-14', // Formato que vendría de BD
-    rating: 4.5,
-    comment: 'Una experiencia sensorial abrumadora. El diseño de sonido y la actuación de Cillian Murphy elevan este drama histórico a algo casi mitológico. El montaje final es pura poesía visual.',
-    poster_url: null, // Si es null, mostramos un placeholder
-  },
-  {
-    id: 2,
-    movie_id: 792307,
-    title: 'Poor Things',
-    date: '2024-03-02',
-    rating: 4,
-    comment: 'Lanthimos vuelve a romper todas las reglas. Una dirección de arte que se siente como un sueño febril victoriano. Emma Stone está sencillamente magnífica.',
-    poster_url: null,
-  }
-];
+import { useEffect, useState } from 'react';
+import { logService } from '../../log/services/logService';
+import { fetchMovieDetail, posterUrl } from '../../../lib/tmdb';
 
 export const RecentActivity = () => {
+  const [entries, setEntries] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const logs = await logService.getAll();
+        // En paralelo obtener detalles de TMDB para cada película
+        const details = await Promise.all(
+          logs.map(async (log: any) => {
+            try {
+              const tmdb = await fetchMovieDetail(log.movieId);
+              return {
+                ...log,
+                title: tmdb.title || tmdb.original_title,
+                poster_url: posterUrl(tmdb.poster_path)
+              };
+            } catch {
+              return { ...log, title: 'Título desconocido', poster_url: null };
+            }
+          })
+        );
+        if (mounted) setEntries(details);
+      } catch (err: any) {
+        setError(err.message || 'Error al cargar actividad reciente');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    load();
+    return () => { mounted = false; };
+  }, []);
+
+  if (loading) return <div>Cargando actividad...</div>;
+  if (error) return <div className="text-error">{error}</div>;
+
   return (
     <div className="space-y-md">
-      {mockActivity.map((entry) => (
+      {entries.map((entry) => (
         <div 
           key={entry.id} 
           className="bg-surface-container/60 backdrop-blur-md border border-white/5 p-md rounded-xl flex flex-col md:flex-row gap-md hover:bg-surface-container-high/50 transition-all duration-300"
         >
-          {/* Poster: Deberá cargar la URL base de TMDB + poster_path */}
           <div className="w-full md:w-32 aspect-[2/3] rounded-lg overflow-hidden shrink-0 shadow-2xl shadow-black/40 bg-surface-container-highest flex items-center justify-center text-on-surface-variant/50">
             {entry.poster_url ? (
               <img className="w-full h-full object-cover" src={entry.poster_url} alt={entry.title} />
@@ -50,8 +69,9 @@ export const RecentActivity = () => {
                 <h3 className="font-headline-md text-headline-md text-on-surface leading-tight">{entry.title}</h3>
                 <div className="flex text-secondary">
                   {[...Array(5)].map((_, i) => {
-                    const isFull = i < Math.floor(entry.rating);
-                    const isHalf = i === Math.floor(entry.rating) && entry.rating % 1 !== 0;
+                    const rating = entry.rating || 0;
+                    const isFull = i < Math.floor(rating);
+                    const isHalf = i === Math.floor(rating) && rating % 1 !== 0;
                     return (
                       <Star 
                         key={i} 
@@ -65,10 +85,10 @@ export const RecentActivity = () => {
                 </div>
               </div>
               <p className="font-label-caps text-label-caps text-on-surface-variant mb-base text-[10px] tracking-widest uppercase">
-                Visto el {new Date(entry.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+                Visto el {entry.dateWatched ? new Date(entry.dateWatched).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha desconocida'}
               </p>
               <p className="font-body-md text-on-surface-variant/90 line-clamp-3 bg-surface-container-low/40 p-sm rounded-lg italic">
-                "{entry.comment}"
+                "{entry.body || entry.comment || ''}"
               </p>
             </div>
           </div>
