@@ -9,6 +9,8 @@ public class UserRequest {
     private String email;
     private String password;
     private String birthday;
+    private String bio;
+    private String avatarUrl;
 
     private String createdAt;
 }

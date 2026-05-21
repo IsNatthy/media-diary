@@ -105,6 +105,21 @@ export const MovieDetailPage = () => {
     }
   };
 
+  const handleRemoveFromWatchlist = async () => {
+    try {
+      if (!movie || !inWatchlist) return;
+      
+      // Obtener el movieId local sincronizado
+      const { id: movieId } = await movieService.sync(tmdbId);
+      
+      await libraryService.deleteByMovieId(movieId);
+      
+      setInWatchlist(false);
+    } catch (err) {
+      console.error('Error al eliminar de watchlist:', err);
+    }
+  };
+
   const alreadyLogged = savedEntry !== null;
 
   if (isLoading) {
@@ -234,8 +249,11 @@ export const MovieDetailPage = () => {
 
                 <button
                   onClick={() => {
-                    setInWatchlist(prev => !prev);
-                    if (!inWatchlist) handleAddToWatchlist();
+                    if (inWatchlist) {
+                      handleRemoveFromWatchlist();
+                    } else {
+                      handleAddToWatchlist();
+                    }
                   }}
                   className={`flex items-center gap-sm px-md py-sm rounded-xl font-label-caps text-label-caps transition-all border ${
                     inWatchlist

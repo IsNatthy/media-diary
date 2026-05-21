@@ -39,4 +39,10 @@ public class UserMovieController {
         userMovieService.deleteUserMovie(id);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/user/{userId}/movie/{movieId}")
+    public ResponseEntity<Void> deleteUserMovieByUserIdAndMovieId(@PathVariable Long userId, @PathVariable Long movieId) {
+        userMovieService.deleteUserMovieByUserIdAndMovieId(userId, movieId);
+        return ResponseEntity.noContent().build();
+    }
 }

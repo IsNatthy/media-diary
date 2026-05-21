@@ -60,6 +60,13 @@ export const libraryService = {
     libraryCache = null;
   },
 
+  deleteByMovieId: async (movieId: number): Promise<void> => {
+    const userId = getUserId();
+    if (!userId) throw new Error('No hay sesión activa');
+    await api.delete(`/usermovie/user/${userId}/movie/${movieId}`);
+    libraryCache = null;
+  },
+
   update: async (userMovieId: number, data: UpdateMovieRequest): Promise<UserMovie> => {
     const response = await api.patch<UserMovie>(`/usermovie/${userMovieId}`, data);
     libraryCache = null;

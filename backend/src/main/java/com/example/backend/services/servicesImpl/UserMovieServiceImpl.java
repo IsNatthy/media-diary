@@ -70,6 +70,13 @@ public class UserMovieServiceImpl implements UserMovieService {
     }
 
     @Override
+    public void deleteUserMovieByUserIdAndMovieId(Long userId, Long movieId) {
+        UserMovie userMovie = userMovieRepository.findByUserIdAndMovieId(userId, movieId)
+                .orElseThrow(() -> new RuntimeException("UserMovie not found for user " + userId + " and movie " + movieId));
+        userMovieRepository.delete(userMovie);
+    }
+
+    @Override
     public List<UserMovieResponse> getUserMoviesByUserId(Long userId) {
         return userMovieRepository.findByUserId(userId).stream()
                 .map(userMovieMapper::entityToResponse)

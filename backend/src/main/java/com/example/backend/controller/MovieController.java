@@ -31,4 +31,11 @@ public class MovieController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<org.springframework.data.domain.Page<MovieResponse>> getAllMovies(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(movieService.getAllMovies(page, size));
+    }
+
 }

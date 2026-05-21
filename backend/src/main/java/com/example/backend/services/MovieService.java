@@ -11,4 +11,6 @@ public interface MovieService {
     MovieResponse updateMovieState(Long id, Boolean status);
 
     void deleteMovieById(Long id);
+
+    org.springframework.data.domain.Page<MovieResponse> getAllMovies(int page, int size);
 }
