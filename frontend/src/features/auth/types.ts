@@ -7,8 +7,11 @@ export interface RegisterRequest {
   username: string;
   email: string;
   password: string;
+  birthday: string;
 }
 
-export interface AuthResponse {
-  token: string;
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
 }

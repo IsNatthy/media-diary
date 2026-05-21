@@ -1,29 +1,33 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { PageWrapper } from '../components/layout/PageWrapper'
-import { LoginPage } from '../features/auth/pages/LoginPage'
-import { RegisterPage } from '../features/auth/pages/RegisterPage'
-
-const Placeholder = ({ name }: { name: string }) => (
-    <div>
-        <h1 className="text-display-lg font-display-lg text-on-background">{name}</h1>
-    </div>
-)
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { LoginPage }    from '../features/auth/pages/LoginPage';
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { LibraryPage }  from '../features/library/pages/LibraryPage';
+import { WatchlistPage } from '../features/library/pages/WatchlistPage';
+import { CatalogPage }     from '../features/catalog/pages/CatalogPage';
+import { MovieDetailPage } from '../features/catalog/pages/MovieDetailPage';
+import { GamePage } from '../features/game/pages/GamePage';
+import { ProfilePage } from '../features/profile/pages/ProfilePage';
+import { PrivateRoute } from './PrivateRoute';
 
 export const AppRouter = () => {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Navigate to="/diary" replace />} />
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login"    element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
+        <Route element={<PrivateRoute />}>
+          <Route path="/"         element={<Navigate to="/diary" replace />} />
+          <Route path="/diary"     element={<LibraryPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
+          <Route path="/catalog"             element={<CatalogPage />} />
+          <Route path="/movies/:tmdbId"      element={<MovieDetailPage />} />
+          <Route path="/game" element={<GamePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
 
-                <Route path="/diary" element={<PageWrapper><Placeholder name="Mi Diario" /></PageWrapper>} />
-                <Route path="/catalog" element={<PageWrapper><Placeholder name="Exploración" /></PageWrapper>} />
-                <Route path="/watchlist" element={<PageWrapper><Placeholder name="Watchlist" /></PageWrapper>} />
-
-                <Route path="*" element={<PageWrapper><Placeholder name="404" /></PageWrapper>} />
-            </Routes>
-        </BrowserRouter>
-    )
-}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};

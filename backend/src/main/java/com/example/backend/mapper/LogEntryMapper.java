@@ -12,6 +12,8 @@ public interface LogEntryMapper {
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "movieId", source = "movie.id")
+    @Mapping(target = "tmdbId", source = "movie.tmdbId")
+    @Mapping(target = "movieTitle", source = "movie.title")
     LogEntryResponse entityToResponse(LogEntry logEntry);
 
     @Mapping(target = "id", ignore = true)

@@ -11,6 +11,8 @@ public class LogEntryResponse {
     private Long id;
     private Long userId;
     private Long movieId;
+    private Long tmdbId;
+    private String movieTitle;
     private Double rating;
     private String body;
     private Boolean isRewatch;
