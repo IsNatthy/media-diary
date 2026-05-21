@@ -13,6 +13,8 @@ public interface UserMovieService {
 
     void deleteUserMovie(Long id);
 
+    void deleteUserMovieByUserIdAndMovieId(Long userId, Long movieId);
+
     List<UserMovieResponse> getUserMoviesByUserId(Long userId);
 
 }

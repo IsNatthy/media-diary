@@ -71,4 +71,11 @@ public class MovieServiceImpl implements MovieService {
         }
         movieRepository.deleteById(id);
     }
+
+    @Override
+    public org.springframework.data.domain.Page<MovieResponse> getAllMovies(int page, int size) {
+        int limitSize = Math.min(size, 20);
+        return movieRepository.findAll(org.springframework.data.domain.PageRequest.of(page, limitSize))
+                .map(movieMapper::entityToResponse);
+    }
 }
