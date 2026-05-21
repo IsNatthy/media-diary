@@ -37,6 +37,16 @@ public class UserMovieServiceImpl implements UserMovieService {
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new RuntimeException("Movie not found with id" + request.getMovieId()));
 
+        // Validar que no existe duplicado (user + movie + state)
+        boolean exists = userMovieRepository.existsByUserIdAndMovieIdAndState(
+                request.getUserId(),
+                request.getMovieId(),
+                request.getState()
+        );
+        if (exists) {
+            throw new RuntimeException("Movie already exists for this user in this state");
+        }
+
         UserMovie userMovie = userMovieMapper.requestToEntity(request);
         userMovie.setUser(user);
         userMovie.setMovie(movie);

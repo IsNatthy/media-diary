@@ -9,6 +9,7 @@ public class UserMovieResponse {
 
     private Long userId;
     private Long movieId;
+    private Long tmdbId;
     private Long id;
     private String state;
     private Double rating;
