@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft, Bookmark, BookmarkCheck, BookOpen,
@@ -6,60 +6,60 @@ import {
 } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { LogEntryModal } from '../../library/components/LogEntryModal';
+import { tmdbService } from '../services/tmdbService';
+import { movieService } from '../services/movieService';
+import { libraryService } from '../../library/services/libraryService';
+import { logService } from '../../log/services/logService';
+import { posterUrl as getPosterUrl } from '../../../lib/tmdb';
 import type { TmdbMovie } from '../types';
 import type { LogEntryFormData } from '../../library/components/LogEntryModal';
 
-// ---------------------------------------------------------------------------
-// Mock data – replace with tmdbService.getDetail(tmdbId) when backend is ready
-// ---------------------------------------------------------------------------
-const MOCK_MOVIES: Record<string, TmdbMovie> = {
-  default: {
-    tmdbId: 101,
-    title: 'Dune: Part Two',
-    originalTitle: 'Dune: Part Two',
-    year: 2024,
-    posterPath: null,
-    backdropPath: null,
-    overview:
-      'Paul Atreides se une a los Fremen y comienza un viaje espiritual y marcial para convertirse en Muad\'Dib, mientras intenta evitar el terrible pero inevitable futuro que sólo él puede prever.',
-    genres: ['Ciencia ficción', 'Aventura', 'Drama'],
-    voteAverage: 8.5,
-    runtime: 166,
-    director: 'Denis Villeneuve',
-    cast: [
-      { id: 1, name: 'Timothée Chalamet',  character: 'Paul Atreides',    profilePath: null },
-      { id: 2, name: 'Zendaya',            character: 'Chani',             profilePath: null },
-      { id: 3, name: 'Rebecca Ferguson',   character: 'Lady Jessica',      profilePath: null },
-      { id: 4, name: 'Josh Brolin',        character: 'Gurney Halleck',    profilePath: null },
-      { id: 5, name: 'Austin Butler',      character: 'Feyd-Rautha',       profilePath: null },
-      { id: 6, name: 'Florence Pugh',      character: 'Princess Irulan',   profilePath: null },
-    ],
-  },
-};
-
-const PLACEHOLDER_BACKDROP =
-  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070&auto=format&fit=crop';
-const PLACEHOLDER_POSTER =
-  'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=800&auto=format&fit=crop';
-const PLACEHOLDER_CAST =
-  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=100&auto=format&fit=crop';
-
-// ---------------------------------------------------------------------------
+const PLACEHOLDER_BACKDROP = 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070&auto=format&fit=crop';
+const PLACEHOLDER_POSTER = 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=800&auto=format&fit=crop';
+const PLACEHOLDER_CAST = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=100&auto=format&fit=crop';
 
 export const MovieDetailPage = () => {
-  const { tmdbId } = useParams<{ tmdbId: string }>();
-  const movie = MOCK_MOVIES[tmdbId ?? ''] ?? MOCK_MOVIES.default;
+  const { tmdbId: tmdbIdParam } = useParams<{ tmdbId: string }>();
+  const tmdbId = Number(tmdbIdParam);
 
-  const [inWatchlist,   setInWatchlist]   = useState(false);
-  const [logModalOpen,  setLogModalOpen]  = useState(false);
-  const [savedEntry,    setSavedEntry]    = useState<LogEntryFormData | null>(null);
+  const [movie, setMovie] = useState<TmdbMovie | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const backdropUrl = movie.backdropPath
-    ? `https://image.tmdb.org/t/p/original${movie.backdropPath}`
+  const [inWatchlist, setInWatchlist] = useState(false);
+  const [logModalOpen, setLogModalOpen] = useState(false);
+  const [savedEntry, setSavedEntry] = useState<LogEntryFormData | null>(null);
+
+  useEffect(() => {
+    const fetchMovieAndCheckWatchlist = async () => {
+      try {
+        setIsLoading(true);
+        const data = await tmdbService.getDetail(tmdbId);
+        setMovie(data);
+        
+        // Verificar si ya está en watchlist
+        const allMovies = await libraryService.getAll();
+        const exists = allMovies.some(m => m.tmdbId === tmdbId && m.state === 'PLAN_TO_WATCH');
+        setInWatchlist(exists);
+        
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error al cargar película');
+        setMovie(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (tmdbId) fetchMovieAndCheckWatchlist();
+  }, [tmdbId]);
+
+  const backdropUrl = movie?.backdrop_path
+    ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}`
     : PLACEHOLDER_BACKDROP;
 
-  const posterUrl = movie.posterPath
-    ? `https://image.tmdb.org/t/p/w500${movie.posterPath}`
+  const posterUrlValue = movie?.poster_path
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
     : PLACEHOLDER_POSTER;
 
   const formatRuntime = (mins?: number | null) => {
@@ -69,29 +69,75 @@ export const MovieDetailPage = () => {
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
 
-  const handleSaveLog = (data: LogEntryFormData) => {
-    setSavedEntry(data);
-    setLogModalOpen(false);
-    // TODO: call libraryService.createEntry(data) when backend is ready
-    console.log('Log entry saved:', data);
+  const handleSaveLog = async (data: LogEntryFormData) => {
+    try {
+      if (!movie) return;
+      
+      const { id: movieId } = await movieService.sync(tmdbId);
+      
+      await logService.create({
+        movieId,
+        rating: data.rating,
+        body: data.review,
+        dateWatched: data.dateWatched,
+        isRewatch: data.isRewatch,
+      });
+      
+      setSavedEntry(data);
+      setLogModalOpen(false);
+    } catch (err) {
+      console.error('Error al guardar entrada:', err);
+    }
+  };
+
+  const handleAddToWatchlist = async () => {
+    try {
+      if (!movie || inWatchlist) return;
+      
+      await libraryService.add(tmdbId, 'PLAN_TO_WATCH');
+      
+      setInWatchlist(true);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error al añadir a watchlist';
+      if (message.includes('ya existe')) {
+        setInWatchlist(true);
+      }
+    }
   };
 
   const alreadyLogged = savedEntry !== null;
 
+  if (isLoading) {
+    return (
+      <PageWrapper>
+        <div className="flex items-center justify-center min-h-screen">
+          <p className="text-body-md font-body-md text-on-surface-variant">Cargando...</p>
+        </div>
+      </PageWrapper>
+    );
+  }
+
+  if (error || !movie) {
+    return (
+      <PageWrapper>
+        <div className="flex items-center justify-center min-h-screen">
+          <p className="text-body-md font-body-md text-error">{error || 'Película no encontrada'}</p>
+        </div>
+      </PageWrapper>
+    );
+  }
+
   return (
     <>
-      {/* Full-width backdrop hero */}
       <div className="relative w-full h-[55vh] min-h-[380px] overflow-hidden">
         <img
           src={backdropUrl}
           alt={movie.title}
           className="absolute inset-0 w-full h-full object-cover"
         />
-        {/* Multi-layer gradient for legibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-transparent" />
 
-        {/* Back button */}
         <div className="absolute top-6 left-6 z-10">
           <Link
             to="/catalog"
@@ -103,71 +149,58 @@ export const MovieDetailPage = () => {
         </div>
       </div>
 
-      {/* Main content — overlaps the hero */}
       <PageWrapper>
         <div className="-mt-40 relative z-10">
           <div className="flex flex-col md:flex-row gap-lg">
-
-            {/* Poster */}
             <div className="shrink-0 w-40 md:w-56 mx-auto md:mx-0">
               <div className="rounded-xl overflow-hidden border border-white/10 shadow-2xl aspect-[2/3]">
                 <img
-                  src={posterUrl}
+                  src={posterUrlValue}
                   alt={movie.title}
                   className="w-full h-full object-cover"
                 />
               </div>
             </div>
 
-            {/* Info */}
             <div className="flex flex-col gap-md flex-1 pt-0 md:pt-10">
+              {movie.genres && movie.genres.length > 0 && (
+                <div className="flex flex-wrap gap-xs">
+                  {(movie.genres as any[]).map((g: any) => (
+                    <span
+                      key={g.id}
+                      className="px-sm py-xs rounded-full bg-surface-container border border-white/10 text-label-caps font-label-caps text-on-surface-variant tracking-widest text-[10px] uppercase"
+                    >
+                      {g.name}
+                    </span>
+                  ))}
+                </div>
+              )}
 
-              {/* Genres */}
-              <div className="flex flex-wrap gap-xs">
-                {movie.genres.map(g => (
-                  <span
-                    key={g}
-                    className="px-sm py-xs rounded-full bg-surface-container border border-white/10 text-label-caps font-label-caps text-on-surface-variant tracking-widest text-[10px] uppercase"
-                  >
-                    {g}
-                  </span>
-                ))}
-              </div>
-
-              {/* Title */}
               <div>
                 <h1 className="text-display-lg font-display-lg text-on-background leading-tight">
                   {movie.title}
                 </h1>
-                {movie.title !== movie.originalTitle && (
+                {movie.original_title && movie.title !== movie.original_title && (
                   <p className="text-label-caps font-label-caps text-on-surface-variant mt-xs tracking-widest">
-                    {movie.originalTitle}
+                    {movie.original_title}
                   </p>
                 )}
               </div>
 
-              {/* Meta row */}
               <div className="flex flex-wrap items-center gap-md text-on-surface-variant text-body-md font-body-md">
-                {movie.year && <span>{movie.year}</span>}
+                {movie.release_date && <span>{new Date(movie.release_date).getFullYear()}</span>}
                 {movie.runtime && (
                   <span className="flex items-center gap-xs">
                     <Clock size={14} />
                     {formatRuntime(movie.runtime)}
                   </span>
                 )}
-                {movie.director && (
-                  <span className="flex items-center gap-xs">
-                    <Play size={14} />
-                    {movie.director}
-                  </span>
-                )}
                 <span className="flex items-center gap-xs text-secondary">
                   <Star size={14} className="fill-secondary" />
-                  {movie.voteAverage.toFixed(1)}
+                  {(movie.vote_average || 0).toFixed(1)}
                 </span>
               </div>
 
-              {/* Already logged banner */}
               {alreadyLogged && savedEntry && (
                 <div className="flex items-center gap-sm bg-surface-container border border-white/10 rounded-xl px-md py-sm">
                   <RotateCcw size={14} className="text-primary shrink-0" />
@@ -190,7 +223,6 @@ export const MovieDetailPage = () => {
                 </div>
               )}
 
-              {/* Action buttons */}
               <div className="flex flex-wrap gap-sm">
                 <button
                   onClick={() => setLogModalOpen(true)}
@@ -201,7 +233,10 @@ export const MovieDetailPage = () => {
                 </button>
 
                 <button
-                  onClick={() => setInWatchlist(prev => !prev)}
+                  onClick={() => {
+                    setInWatchlist(prev => !prev);
+                    if (!inWatchlist) handleAddToWatchlist();
+                  }}
                   className={`flex items-center gap-sm px-md py-sm rounded-xl font-label-caps text-label-caps transition-all border ${
                     inWatchlist
                       ? 'bg-surface-container border-primary-container/50 text-primary-container'
@@ -215,10 +250,8 @@ export const MovieDetailPage = () => {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="border-t border-white/5 mt-xl" />
 
-          {/* Overview */}
           <section className="mt-lg">
             <h2 className="text-headline-md font-headline-md text-on-background mb-md">Sinopsis</h2>
             <p className="text-body-md font-body-md text-on-surface-variant max-w-3xl leading-relaxed">
@@ -226,17 +259,16 @@ export const MovieDetailPage = () => {
             </p>
           </section>
 
-          {/* Cast */}
-          {movie.cast && movie.cast.length > 0 && (
+          {movie.credits?.cast && movie.credits.cast.length > 0 && (
             <section className="mt-xl">
               <h2 className="text-headline-md font-headline-md text-on-background mb-md flex items-center gap-sm">
                 <Users size={22} />
                 Reparto principal
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-gutter">
-                {movie.cast.map(member => {
-                  const profileUrl = member.profilePath
-                    ? `https://image.tmdb.org/t/p/w185${member.profilePath}`
+                {movie.credits.cast.slice(0, 12).map(member => {
+                  const profileUrl = member.profile_path
+                    ? `https://image.tmdb.org/t/p/w185${member.profile_path}`
                     : PLACEHOLDER_CAST;
                   return (
                     <div key={member.id} className="flex flex-col gap-xs group">
@@ -264,11 +296,10 @@ export const MovieDetailPage = () => {
         </div>
       </PageWrapper>
 
-      {/* Log Entry Modal */}
       <LogEntryModal
         isOpen={logModalOpen}
         movieTitle={movie.title}
-        moviePosterPath={movie.posterPath}
+        moviePosterPath={movie.poster_path}
         onClose={() => setLogModalOpen(false)}
         onSave={handleSaveLog}
         initialData={savedEntry ?? undefined}
@@ -276,3 +307,4 @@ export const MovieDetailPage = () => {
     </>
   );
 };
+

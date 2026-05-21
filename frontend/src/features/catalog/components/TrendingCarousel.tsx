@@ -28,10 +28,9 @@ export const TrendingCarousel: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Horizontal Scroll Grid */}
       <div className="flex overflow-x-auto gap-gutter pb-sm hide-scrollbar snap-x">
         {movies.map((movie) => (
-          <Link key={movie.tmdbId} to={`/movies/${movie.tmdbId}`}>
+          <Link key={movie.id} to={`/movies/${movie.id}`}>
             <MovieCard movie={movie} />
           </Link>
         ))}
@@ -39,3 +38,4 @@ export const TrendingCarousel: React.FC<Props> = ({
     </section>
   );
 };
+

@@ -13,7 +13,13 @@ export const logService = {
 
   // POST /logentry
   create: async (data: CreateLogEntryRequest): Promise<LogEntry> => {
-    const response = await api.post<LogEntry>('/logentry', data);
+    const userId = getUserId();
+    if (!userId) throw new Error('No hay sesión activa');
+    const payload = {
+      ...data,
+      userId: Number(userId),
+    };
+    const response = await api.post<LogEntry>('/logentry', payload);
     return response.data;
   },
 

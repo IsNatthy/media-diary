@@ -17,16 +17,14 @@ export const MovieCard: React.FC<Props> = ({
   onBookmarkClick,
   onCardClick
 }) => {
-  // If we don't have a real image, use a placeholder
-  const posterUrl = movie.posterPath 
-    ? `https://image.tmdb.org/t/p/w500${movie.posterPath}` 
-    : 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=2070&auto=format&fit=crop'; // Cinematic placeholder
+  const posterUrl = movie.poster_path 
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
+    : 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=2070&auto=format&fit=crop';
 
-  // Type guard to check if it's a detailed movie
-  const isDetailed = (m: any): m is TmdbMovie => 'voteAverage' in m;
+  const isDetailed = (m: any): m is TmdbMovie => 'vote_average' in m;
   
-  const rating = isDetailed(movie) ? movie.voteAverage : null;
-  const genres = isDetailed(movie) ? movie.genres : [];
+  const rating = isDetailed(movie) ? movie.vote_average : null;
+  const year = movie.release_date ? new Date(movie.release_date).getFullYear() : null;
   const isClickable = Boolean(onCardClick);
 
   const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -56,7 +54,7 @@ export const MovieCard: React.FC<Props> = ({
             <div>
               <h3 className="text-title-sm font-title-sm text-on-surface mb-xs line-clamp-1">{movie.title}</h3>
               <p className="text-label-caps font-label-caps text-on-surface-variant">
-                {movie.year || 'Desconocido'} {genres.length > 0 && `• ${genres[0]}`}
+                {year || 'Desconocido'}
               </p>
             </div>
             <button
@@ -79,7 +77,6 @@ export const MovieCard: React.FC<Props> = ({
     );
   }
 
-  // Catalog Mode
   return (
     <div className="snap-start shrink-0 w-[200px] md:w-[240px] flex flex-col gap-sm group cursor-pointer">
       <div className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-surface-container-low border border-white/5 group-hover:border-white/20 transition-colors">
@@ -108,7 +105,7 @@ export const MovieCard: React.FC<Props> = ({
             </div>
           ) : (
             <div className="flex items-center gap-xs text-on-surface-variant text-[14px] mt-xs font-body-md">
-              <span>{movie.year || 'Desconocido'}</span>
+              <span>{year || 'Desconocido'}</span>
             </div>
           )}
         </div>
@@ -116,3 +113,4 @@ export const MovieCard: React.FC<Props> = ({
     </div>
   );
 };
+

@@ -5,7 +5,7 @@ import type { GameMovie } from '../types';
 export const useGame = () => {
   const [currentMovie, setCurrentMovie] = useState<GameMovie | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isActing, setIsActing] = useState(false); // cargando like/skip
+  const [isActing, setIsActing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alreadyInWatchlist, setAlreadyInWatchlist] = useState(false);
 
@@ -23,16 +23,20 @@ export const useGame = () => {
     }
   }, []);
 
-  // RF-04-04 — LIKE: agregar a watchlist y cargar siguiente
   const like = async () => {
     if (!currentMovie) return;
     setIsActing(true);
     try {
-      await gameService.like(currentMovie.tmdbId);
-    } catch (err: any) {
-      // RF-04-06 — si ya existe en biblioteca, avisar y continuar
-      if (err.response?.status === 409) {
+      const added = await gameService.like(currentMovie.id);
+      if (!added) {
         setAlreadyInWatchlist(true);
+      }
+    } catch (err: any) {
+      const message = err.message || 'Error al guardar en watchlist';
+      if (message.includes('ya existe')) {
+        setAlreadyInWatchlist(true);
+      } else {
+        setError(message);
       }
     } finally {
       setIsActing(false);
@@ -40,7 +44,6 @@ export const useGame = () => {
     }
   };
 
-  // RF-04-05 — SKIP: solo cargar siguiente, sin cambios en BD
   const skip = async () => {
     setIsActing(true);
     await fetchNext();

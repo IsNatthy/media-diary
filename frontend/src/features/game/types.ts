@@ -1,8 +1,9 @@
 // Película presentada en el juego LIKE O SKIP (MD-HU-04)
 export interface GameMovie {
-  tmdbId: number;
+  id: number;
   title: string;
-  year: number | null;
-  posterPath: string | null;
+  poster_path: string | null;
   overview: string;
+  release_date?: string;
 }
+

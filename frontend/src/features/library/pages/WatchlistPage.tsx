@@ -1,74 +1,83 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { MovieCard } from '../../catalog/components/MovieCard';
-import type { TmdbMovie } from '../../catalog/types';
+import { libraryService } from '../services/libraryService';
+import { tmdbService } from '../../catalog/services/tmdbService';
+import type { UserMovie } from '../types';
+
+interface WatchlistMovie extends UserMovie {
+  posterPath?: string | null;
+  title?: string;
+}
 
 export const WatchlistPage = () => {
   const navigate = useNavigate();
-  // Mocks based on the mockup data
-  const [watchlist, setWatchlist] = useState<TmdbMovie[]>([
-    {
-      tmdbId: 201,
-      title: "Dune: Part Two",
-      originalTitle: "Dune: Part Two",
-      year: 2024,
-      posterPath: null,
-      backdropPath: null,
-      overview: "",
-      genres: ["Sci-Fi"],
-      voteAverage: 4.5
-    },
-    {
-      tmdbId: 202,
-      title: "The Creator",
-      originalTitle: "The Creator",
-      year: 2023,
-      posterPath: null,
-      backdropPath: null,
-      overview: "",
-      genres: ["Action"],
-      voteAverage: 3.5
-    },
-    {
-      tmdbId: 203,
-      title: "Oppenheimer",
-      originalTitle: "Oppenheimer",
-      year: 2023,
-      posterPath: null,
-      backdropPath: null,
-      overview: "",
-      genres: ["Drama"],
-      voteAverage: 4.8
-    },
-    {
-      tmdbId: 204,
-      title: "Killers of the Flower Moon",
-      originalTitle: "Killers of the Flower Moon",
-      year: 2023,
-      posterPath: null,
-      backdropPath: null,
-      overview: "",
-      genres: ["Crime"],
-      voteAverage: 4.2
-    },
-    {
-      tmdbId: 205,
-      title: "Poor Things",
-      originalTitle: "Poor Things",
-      year: 2023,
-      posterPath: null,
-      backdropPath: null,
-      overview: "",
-      genres: ["Comedy"],
-      voteAverage: 4.3
-    }
-  ]);
+  const [watchlist, setWatchlist] = useState<WatchlistMovie[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleBookmarkClick = (e: React.MouseEvent, id: number) => {
+  useEffect(() => {
+    const loadWatchlist = async () => {
+      try {
+        setIsLoading(true);
+        const data = await libraryService.getAll();
+        const filtered = data.filter(m => m.state === 'PLAN_TO_WATCH');
+        
+        const enriched = await Promise.all(
+          filtered.map(async (movie) => {
+            try {
+              const tmdbData = await tmdbService.getDetail(movie.tmdbId);
+              return {
+                ...movie,
+                posterPath: tmdbData.poster_path,
+                title: tmdbData.title,
+              };
+            } catch {
+              return { ...movie, posterPath: null, title: 'Película desconocida' };
+            }
+          })
+        );
+        
+        setWatchlist(enriched);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error al cargar watchlist');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadWatchlist();
+  }, []);
+
+  const handleBookmarkClick = async (e: React.MouseEvent, id: number) => {
     e.preventDefault();
-    setWatchlist(prev => prev.filter(movie => movie.tmdbId !== id));
+    try {
+      const movie = watchlist.find(m => m.id === id);
+      if (movie) {
+        await libraryService.delete(id);
+        setWatchlist(prev => prev.filter(m => m.id !== id));
+      }
+    } catch (err) {
+      console.error('Error al eliminar de watchlist:', err);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <PageWrapper>
+        <p className="text-body-md font-body-md text-on-surface-variant">Cargando watchlist...</p>
+      </PageWrapper>
+    );
+  }
+
+  if (error) {
+    return (
+      <PageWrapper>
+        <p className="text-body-md font-body-md text-error">{error}</p>
+      </PageWrapper>
+    );
+  }
 
   return (
     <PageWrapper>
@@ -79,19 +88,29 @@ export const WatchlistPage = () => {
         </p>
       </header>
 
-      {/* Bento Grid Watchlist */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter lg:gap-md">
-        {watchlist.map((movie) => (
-          <MovieCard 
-            key={movie.tmdbId} 
-            movie={movie} 
-            mode="watchlist" 
-            isInWatchlist
-            onBookmarkClick={(e) => handleBookmarkClick(e, movie.tmdbId)}
-            onCardClick={() => navigate(`/movies/${movie.tmdbId}`)}
-          />
-        ))}
-      </div>
+      {watchlist.length === 0 ? (
+        <p className="text-body-md font-body-md text-on-surface-variant">Sin películas en tu watchlist aún.</p>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter lg:gap-md">
+          {watchlist.map((movie) => (
+            <MovieCard 
+              key={movie.id} 
+              movie={{
+                id: movie.tmdbId,
+                title: movie.title || 'Película desconocida',
+                poster_path: movie.posterPath || null,
+                overview: '',
+                release_date: '',
+              }}
+              mode="watchlist" 
+              isInWatchlist
+              onBookmarkClick={(e) => handleBookmarkClick(e, movie.id)}
+              onCardClick={() => navigate(`/movies/${movie.tmdbId}`)}
+            />
+          ))}
+        </div>
+      )}
     </PageWrapper>
   );
 };
+

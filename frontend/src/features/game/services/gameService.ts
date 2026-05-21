@@ -1,15 +1,35 @@
-import api from '../../../lib/api';
+import { tmdbService } from '../../catalog/services/tmdbService';
+import { libraryService } from '../../library/services/libraryService';
 import type { GameMovie } from '../types';
 
 export const gameService = {
-  // GET /api/tmdb/random — película aleatoria cacheada en Redis (RF-04-01)
+  // Obtiene una película aleatoria desde TMDB
   getRandom: async (): Promise<GameMovie> => {
-    const response = await api.get<GameMovie>('/tmdb/random');
-    return response.data;
+    const page = Math.floor(Math.random() * 500) + 1;
+    const movies = await tmdbService.getPopular(page);
+    if (movies.length === 0) throw new Error('No se pudo cargar películas');
+    
+    const random = movies[Math.floor(Math.random() * movies.length)];
+    
+    return {
+      id: random.id,
+      title: random.title,
+      poster_path: random.poster_path,
+      overview: random.overview,
+      release_date: random.release_date,
+    };
   },
 
-  // POST /api/watchlist — agregar película con estado 'watchlist' (RF-04-04, RF-08-05)
-  like: async (tmdbId: number): Promise<void> => {
-    await api.post('/watchlist', { tmdbId });
+  // "Like" agrega la película a la watchlist (evita duplicados)
+  like: async (tmdbId: number): Promise<boolean> => {
+    const allMovies = await libraryService.getAll();
+    const exists = allMovies.some(m => m.tmdbId === tmdbId && m.state === 'PLAN_TO_WATCH');
+    
+    if (exists) {
+      return false; // Ya existe, sin hacer nada
+    }
+    
+    await libraryService.add(tmdbId, 'PLAN_TO_WATCH');
+    return true;
   },
 };

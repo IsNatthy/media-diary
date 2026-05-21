@@ -6,6 +6,7 @@ const navLinks = [
   { to: '/catalog',   label: 'Exploración' },
   { to: '/diary',     label: 'Mi Diario'   },
   { to: '/watchlist', label: 'Watchlist' },
+  { to: '/game',      label: 'Juego' },
 ]
 
 export const Navbar = () => {
