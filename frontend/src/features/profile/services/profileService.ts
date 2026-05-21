@@ -17,13 +17,8 @@ export const profileService = {
     if (!userId) {
       throw new Error('No hay sesión activa.');
     }
-    // Map frontend keys (avatar_url) to backend expected camelCase (avatarUrl)
-    const payload: any = { ...data };
-    if (payload.avatar_url !== undefined) {
-      payload.avatarUrl = payload.avatar_url;
-      delete payload.avatar_url;
-    }
-    const response = await api.put<UserProfile>(`/users/${userId}`, payload);
+    // Enviar los datos tal cual, ya que el backend espera snake_case (avatar_url)
+    const response = await api.put<UserProfile>(`/users/${userId}`, data);
     return response.data;
   }
 };

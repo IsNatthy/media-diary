@@ -26,6 +26,8 @@ export const ProfileHeader = () => {
     setFormError(null);
     const success = await updateProfile({
       username: formData.username || undefined,
+      email: profile.email,
+      password: profile.password,
       bio: formData.bio || null,
       avatar_url: formData.avatar_url || null
     });

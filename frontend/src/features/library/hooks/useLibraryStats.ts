@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { libraryService } from '../services/libraryService';
+import { logService } from '../../log/services/logService';
 
-// Estadísticas calculadas en frontend desde los datos de la biblioteca
-// (no requiere endpoint dedicado — se deriva de GET /api/movies)
 export interface LibraryStats {
   totalWatched: number;
   thisYear: number;
@@ -20,15 +19,16 @@ export const useLibraryStats = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const movies = await libraryService.getAll();
+        const [movies, logs] = await Promise.all([
+          libraryService.getAll(),
+          logService.getAll()
+        ]);
         const currentYear = new Date().getFullYear().toString();
 
         setStats({
-          totalWatched: movies.filter((m) => m.state === 'watched').length,
-          thisYear: movies.filter(
-            (m) => m.state === 'watched' && m.dateWatched?.startsWith(currentYear)
-          ).length,
-          watchlistCount: movies.filter((m) => m.state === 'watchlist').length,
+          totalWatched: logs.length,
+          thisYear: logs.filter((log) => log.dateWatched?.startsWith(currentYear)).length,
+          watchlistCount: movies.filter((m) => m.state === 'PLAN_TO_WATCH').length,
         });
       } catch {
       } finally {

@@ -33,7 +33,10 @@ export interface TmdbSearchResult {
   title: string;
   release_date?: string;
   poster_path: string | null;
+  backdrop_path: string | null;
   overview: string;
+  vote_average?: number;
+  genre_ids?: number[];
 }
 
 // Parámetros de búsqueda (RF-05-02)

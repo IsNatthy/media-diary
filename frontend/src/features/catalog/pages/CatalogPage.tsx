@@ -84,17 +84,16 @@ export const CatalogPage = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter">
               {results.map((movie) => (
-                <Link key={movie.tmdbId} to={`/movies/${movie.tmdbId}`}>
+                <Link key={movie.id} to={`/movies/${movie.id}`}>
                   <MovieCard movie={movie} />
                 </Link>
               ))}
             </div>
           </section>
         )}
-        
-        <TrendingCarousel 
+
+        <TrendingCarousel
           movies={popularMovies}
-          onViewAll={() => console.log("View all trending")} 
         />
 
         {popularLoading && (

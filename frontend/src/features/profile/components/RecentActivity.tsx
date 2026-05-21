@@ -15,9 +15,16 @@ export const RecentActivity = () => {
       setError(null);
       try {
         const logs = await logService.getAll();
-        // En paralelo obtener detalles de TMDB para cada película
+        
+        const sortedLogs = logs.sort((a: any, b: any) => {
+          const dateA = a.dateWatched ? new Date(a.dateWatched).getTime() : 0;
+          const dateB = b.dateWatched ? new Date(b.dateWatched).getTime() : 0;
+          return dateB - dateA;
+        });
+        const recentLogs = sortedLogs.slice(0, 3);
+
         const details = await Promise.all(
-          logs.map(async (log: any) => {
+          recentLogs.map(async (log: any) => {
             try {
               const tmdb = await fetchMovieDetail(log.movieId);
               return {

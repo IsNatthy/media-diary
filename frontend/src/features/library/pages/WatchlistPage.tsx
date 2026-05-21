@@ -9,6 +9,8 @@ import type { UserMovie } from '../types';
 interface WatchlistMovie extends UserMovie {
   posterPath?: string | null;
   title?: string;
+  releaseDate?: string | null;
+  voteAverage?: number | null;
 }
 
 export const WatchlistPage = () => {
@@ -32,9 +34,11 @@ export const WatchlistPage = () => {
                 ...movie,
                 posterPath: tmdbData.poster_path,
                 title: tmdbData.title,
+                releaseDate: tmdbData.release_date ?? null,
+                voteAverage: tmdbData.vote_average ?? null,
               };
             } catch {
-              return { ...movie, posterPath: null, title: 'Película desconocida' };
+              return { ...movie, posterPath: null, title: 'Película desconocida', releaseDate: null, voteAverage: null };
             }
           })
         );
@@ -99,8 +103,10 @@ export const WatchlistPage = () => {
                 id: movie.tmdbId,
                 title: movie.title || 'Película desconocida',
                 poster_path: movie.posterPath || null,
+                backdrop_path: null,
                 overview: '',
-                release_date: '',
+                release_date: movie.releaseDate ?? undefined,
+                vote_average: movie.voteAverage ?? undefined,
               }}
               mode="watchlist" 
               isInWatchlist
