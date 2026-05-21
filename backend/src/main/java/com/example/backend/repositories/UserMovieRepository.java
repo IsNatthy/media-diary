@@ -8,4 +8,5 @@ import java.util.List;
 public interface UserMovieRepository extends JpaRepository<UserMovie,Long> {
     List<UserMovie> findByUserId(Long userId);
     boolean existsByUserIdAndMovieIdAndState(Long userId, Long movieId, String state);
+    java.util.Optional<UserMovie> findByUserIdAndMovieId(Long userId, Long movieId);
 }
