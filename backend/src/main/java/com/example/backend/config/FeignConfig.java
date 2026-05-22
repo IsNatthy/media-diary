@@ -17,7 +17,7 @@ public class FeignConfig {
     @Bean
     public RequestInterceptor requestInterceptor() {
         return requestTemplate -> {
-            requestTemplate.header("Authorization", "Bearer " + tmdbConfig.getApiKey());
+            requestTemplate.header("Authorization", "Bearer " + tmdbConfig.getApiToken());
             requestTemplate.header("Content-Type", "application/json");
         };
 
