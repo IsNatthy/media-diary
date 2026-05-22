@@ -7,7 +7,9 @@ export const logService = {
   getAll: async (filters?: LogFilterParams): Promise<LogEntry[]> => {
     const userId = getUserId();
     if (!userId) throw new Error('No hay sesión activa');
-    const response = await api.get<LogEntry[]>(`/logentry/user/${userId}`);
+    const response = await api.get<LogEntry[]>(`/logentry/user/${userId}`, {
+      params: filters
+    });
     return response.data;
   },
 
