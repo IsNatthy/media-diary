@@ -33,15 +33,19 @@ services:
     build:
       context: ./frontend
       dockerfile: dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_TMDB_BASE_URL: ${TMDB_BASE_URL}
+        VITE_TMDB_API_KEY: ${TMDB_API_KEY}
+
     restart: unless-stopped
-    args:
-      VITE_API_URL: /api
-      VITE_TMDB_BASE_URL: ${TMDB_BASE_URL}
-      VITE_TMDB_API_KEY: ${TMDB_API_KEY}
+
     ports:
       - "80:80"
+
     depends_on:
       - backend
+
     networks:
       - appnet
 
