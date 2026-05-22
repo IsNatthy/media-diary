@@ -1,17 +1,21 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: cinelog_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - appnet
 
   backend:
     build:
       context: ./backend
       dockerfile: dockerfile
+    restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DATABASE_URL: jdbc:postgresql://db:5432/cinelog_db
@@ -22,19 +26,27 @@ services:
       TMDB_API_TOKEN: ${TMDB_API_TOKEN}
     depends_on:
       - db
+    networks:
+      - appnet
 
   frontend:
     build:
       context: ./frontend
       dockerfile: dockerfile
-      args:
-        VITE_API_URL: /api
-        VITE_TMDB_BASE_URL: ${TMDB_BASE_URL}
-        VITE_TMDB_API_KEY: ${TMDB_API_KEY}
+    restart: unless-stopped
+    args:
+      VITE_API_URL: /api
+      VITE_TMDB_BASE_URL: ${TMDB_BASE_URL}
+      VITE_TMDB_API_KEY: ${TMDB_API_KEY}
     ports:
       - "80:80"
     depends_on:
       - backend
+    networks:
+      - appnet
 
 volumes:
   postgres_data:
+
+networks:
+  appnet:
