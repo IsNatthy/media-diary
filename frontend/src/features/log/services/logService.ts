@@ -1,10 +1,10 @@
 import api from '../../../lib/api';
 import { getUserId } from '../../../lib/auth';
-import type { LogEntry, CreateLogEntryRequest, UpdateLogEntryRequest } from '../types';
+import type { LogEntry, CreateLogEntryRequest, UpdateLogEntryRequest, LogFilterParams } from '../types';
 
 export const logService = {
   // GET /logentry/user/{userId}
-  getAll: async (): Promise<LogEntry[]> => {
+  getAll: async (filters?: LogFilterParams): Promise<LogEntry[]> => {
     const userId = getUserId();
     if (!userId) throw new Error('No hay sesión activa');
     const response = await api.get<LogEntry[]>(`/logentry/user/${userId}`);

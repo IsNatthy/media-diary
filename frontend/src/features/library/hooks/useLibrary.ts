@@ -52,7 +52,7 @@ export const useLibrary = (filters?: LibraryFilterParams) => {
     }
     if (filters?.search) {
       const q = filters.search.toLowerCase();
-      result = result.filter((m) => m.title.toLowerCase().includes(q));
+      result = result.filter((m) => ((m as any).title || (m as any).movieTitle || '').toLowerCase().includes(q));
     }
     return result;
   }, [movies, filters?.state, filters?.search]);

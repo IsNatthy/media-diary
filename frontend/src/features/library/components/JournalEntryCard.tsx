@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, Trash2, RotateCcw } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 
 export interface JournalEntry {
   id: string;

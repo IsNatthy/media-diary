@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft, Bookmark, BookmarkCheck, BookOpen,
-  Clock, Star, RotateCcw, Play, Users
+  Clock, Star, RotateCcw, Users
 } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { LogEntryModal } from '../../library/components/LogEntryModal';
@@ -10,7 +10,7 @@ import { tmdbService } from '../services/tmdbService';
 import { movieService } from '../services/movieService';
 import { libraryService } from '../../library/services/libraryService';
 import { logService } from '../../log/services/logService';
-import { posterUrl as getPosterUrl } from '../../../lib/tmdb';
+
 import type { TmdbMovie } from '../types';
 import type { LogEntryFormData } from '../../library/components/LogEntryModal';
 

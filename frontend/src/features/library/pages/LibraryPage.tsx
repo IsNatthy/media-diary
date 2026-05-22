@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { JournalEntryCard } from '../components/JournalEntryCard';
 import type { JournalEntry } from '../components/JournalEntryCard';
